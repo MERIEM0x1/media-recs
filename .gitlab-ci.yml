@@ -1,0 +1,25 @@
+image: node:20-alpine
+
+stages:
+  - test
+  - deploy
+
+validate-entries:
+  stage: test
+  script:
+    - npm install
+    - npm test
+  artifacts:
+    paths:
+      - entries/list.json
+
+pages:
+  stage: deploy
+  script:
+    - mkdir public
+    - cp -r index.html style.css app.js entries public/
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == "main"

@@ -1,0 +1,12 @@
+{
+  "title": "Title of the work",
+  "type": "Anime",
+  "region": "Japan",
+  "language": "English",
+  "status": "Completed",
+  "rating": 8.5,
+  "year": 2020,
+  "review": "One or two sentences on why you recommend it (max 200 characters).",
+  "recommendedBy": "Your Name",
+  "link": "https://example.com"
+}
