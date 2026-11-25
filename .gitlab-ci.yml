@@ -17,7 +17,7 @@ pages:
   stage: deploy
   script:
     - mkdir public
-    - cp -r index.html style.css app.js entries public/
+    - Copy-Item -Path index.html,style.css,app.js,entries -Destination public -Recurse -Force
   artifacts:
     paths:
       - public
