@@ -30,7 +30,7 @@ for (const file of files) {
   if (!LANGS.includes(d.language)) fail(file, `language must be one of: ${LANGS.join(', ')}`);
   if (!unrated && (typeof d.rating !== 'number' || d.rating < 0 || d.rating > 10)) fail(file, 'rating must be a number between 0 and 10 (null is allowed only when status is Upcoming)');
   if (!Number.isInteger(d.year) || d.year < 1900 || d.year > 2100) fail(file, 'year must be a whole number like 2024');
-  if (d.review.length > 200) fail(file, `review is ${d.review.length} characters (max 2000)`);
+  if (d.review.length > 2000) fail(file, `review is ${d.review.length} characters (max 2000)`);
   if (d.link && !/^https?:\/\//.test(d.link)) fail(file, 'link must start with http:// or https://');
 
   const key = `${d.type}:${d.title}`.toLowerCase();
