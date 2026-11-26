@@ -67,7 +67,7 @@ function render() {
   }
 }
 
-fetch('entries/list.json')
+fetch('entries/list.json', { cache: 'no-store' })
   .then(r => r.json())
   .then(files => Promise.all(files.map(f => fetch(`entries/${f}`).then(r => r.json()).catch(() => null))))
   .then(data => { items = data.filter(Boolean); buildFilters(); render(); })
