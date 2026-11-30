@@ -5,7 +5,7 @@ const dir = path.join(__dirname, 'entries');
 const TYPES = ['Movie', 'TVSeries', 'Anime', 'Novel', 'Webtoon'];
 const STATUS = ['Ongoing', 'Completed', 'Upcoming'];
 const REGIONS = ['South Korea', 'China', 'United States', 'Thailand', 'Philippines', 'Japan', 'Hong Kong', 'Taiwan', 'Other'];
-const LANGS = ['English', 'Khmer', 'Indonesian', 'Malay', 'Thai', 'Arabic', 'French', 'Other'];
+const LANGS = ['English', 'Indonesian', 'Malay', 'Thai', 'Arabic', 'French', 'Other'];
 
 const files = fs.readdirSync(dir).filter(f => f.endsWith('.json') && f !== 'list.json' && f !== 'template.json');
 console.log(`🔍 Validating ${files.length} entries...`);
