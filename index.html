@@ -1,45 +1,27 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Class Watchlist</title>
+  <title>À voir ce soir</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>Class Watchlist</h1>
-    <p id="stats" aria-live="polite">Loading recommendations...</p>
-  </header>
+  <header class="bar"><strong>À voir ce soir</strong><span id="total"></span></header>
 
-  <section class="toolbar" aria-label="Search and tools">
-    <label class="search"><span class="sr">Search</span>
-      <input id="q" type="search" placeholder="Search title, review or name  (press / )" autocomplete="off">
-    </label>
-    <label class="range">Min rating <output id="minOut">Any</output>
-      <input id="min" type="range" min="0" max="10" step="0.5" value="0">
-    </label>
-    <button id="favBtn" class="tool" aria-pressed="false">♥ Favorites <span id="favN">0</span></button>
-    <button id="randBtn" class="tool">Surprise me</button>
-    <button id="resetBtn" class="tool ghost" hidden>Reset</button>
-    <div class="views" role="group" aria-label="Layout">
-      <button id="vGrid" class="tool on" aria-pressed="true">Grid</button>
-      <button id="vList" class="tool" aria-pressed="false">List</button>
-    </div>
+  <section class="hero">
+    <h1>Tu as envie de regarder quoi ?</h1>
+    <div id="moods" class="moods" role="group" aria-label="Choisir une humeur"></div>
+    <button id="rand" class="big">🎲 Au hasard</button>
   </section>
 
-  <section id="filters" aria-label="Filters"></section>
+  <nav id="formats" class="formats" aria-label="Format"></nav>
   <p id="count" aria-live="polite"></p>
   <main id="grid"></main>
 
-  <dialog id="modal" aria-label="Details">
+  <dialog id="modal" aria-label="Détails">
+    <button id="mClose" class="x" aria-label="Fermer">✕</button>
     <div id="mBody"></div>
-    <div class="mnav">
-      <button id="mPrev" class="tool">Previous</button>
-      <span id="mPos"></span>
-      <button id="mNext" class="tool">Next</button>
-      <button id="mClose" class="tool ghost">Close</button>
-    </div>
   </dialog>
   <script src="app.js"></script>
 </body>

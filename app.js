@@ -1,168 +1,118 @@
-const GROUPS = {
-  type:     ['All', 'TVSeries', 'Movie', 'Anime', 'Novel', 'Webtoon'],
-  language: ['All', 'English', 'Khmer', 'Indonesian', 'Malay', 'Thai', 'Arabic', 'French'],
-  region:   ['All', 'South Korea', 'China', 'United States', 'Thailand', 'Philippines', 'Japan', 'Hong Kong', 'Taiwan'],
-  status:   ['All', 'Ongoing', 'Completed', 'Upcoming']
+const FORMATS = [['all', 'Tout'], ['Movie', 'Films'], ['TVSeries', 'Séries'], ['Anime', 'Animés'], ['Novel', 'Romans'], ['Webtoon', 'Webtoons']];
+const MOODS = [['emotion', '😭', 'Émotion'], ['adrenaline', '⚡', 'Adrénaline'], ['reflexion', '🧠', 'Réflexion'], ['mystere', '🔍', 'Mystère'],
+               ['detente', '🌿', 'Détente'], ['evasion', '🌌', 'Évasion'], ['amitie', '🤝', 'Amitié']];
+const TYPE = { Movie: ['#ff8000', '🎬', 'Film'], TVSeries: ['#40bcf4', '📺', 'Série'], Anime: ['#e63e8a', '🎌', 'Animé'], Novel: ['#00b050', '📖', 'Roman'], Webtoon: ['#8e6bff', '📱', 'Webtoon'] };
+//MOODS-START
+const MAP = {
+  'solo leveling': 'adrenaline evasion', 'spirited away': 'detente evasion emotion', 'omniscient reader': 'adrenaline evasion',
+  'link click': 'mystere emotion', 'spirealm': 'mystere amitie evasion', "devil's plan": 'reflexion', 'frieren': 'detente emotion evasion',
+  'apothecary': 'mystere detente', 're:zero': 'emotion reflexion evasion', 'jojo': 'adrenaline', 'fullmetal': 'emotion adrenaline evasion',
+  'death note': 'reflexion mystere', 'breaking bad': 'reflexion adrenaline', 'stranger things': 'adrenaline amitie evasion',
+  'severance': 'reflexion mystere', 'the company': 'amitie', 'blood river': 'amitie mystere', 'nanyang': 'mystere amitie',
+  'cases between us': 'mystere amitie', 'weak hero': 'adrenaline amitie', 'study group': 'amitie adrenaline',
+  'trauma code': 'amitie adrenaline', 'four hands': 'emotion detente amitie', 'attack on titan': 'adrenaline emotion'
 };
-const SORTS = ['Top rated', 'Newest release', 'A to Z'];
-const S = { q: '', type: 'All', language: 'All', region: 'All', status: 'All', min: 0, fav: false, sort: 'Top rated', view: 'grid' };
+function moodsOf(i) {
+  const t = i.title.toLowerCase();
+  const k = Object.keys(MAP).find(x => t.includes(x));
+  if (k) return MAP[k].split(' ');
+  const r = `${i.title} ${i.review}`.toLowerCase(), out = [];
+  if (/friend|bromance|brother|partner/.test(r)) out.push('amitie');
+  if (/mystery|detective|case|secret/.test(r)) out.push('mystere');
+  if (/fight|action|war|battle|hunter/.test(r)) out.push('adrenaline');
+  if (/emotion|touching|cry|sad|love/.test(r)) out.push('emotion');
+  if (/magic|fantasy|world|spirit/.test(r)) out.push('evasion');
+  return out;
+}
+//MOODS-END
 const $ = id => document.getElementById(id);
-const key = i => `${i.type}:${i.title}`;
+const S = { mood: null, fmt: 'all' };
 let items = [], cur = [], shown = null;
 
-let favs = new Set();
-try { favs = new Set(JSON.parse(localStorage.getItem('wl-favs') || '[]')); } catch (e) {}
-const saveFavs = () => { try { localStorage.setItem('wl-favs', JSON.stringify([...favs])); } catch (e) {} };
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+const hue = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 360; };
 
-function el(tag, cls, text) {
-  const e = document.createElement(tag);
-  if (cls) e.className = cls;
-  if (text !== undefined) e.textContent = text;
-  return e;
-}
-
-function match(i, skip) {
-  if (S.q && !`${i.title} ${i.review} ${i.recommendedBy}`.toLowerCase().includes(S.q.toLowerCase())) return false;
-  for (const g of Object.keys(GROUPS)) if (g !== skip && S[g] !== 'All' && i[g] !== S[g]) return false;
-  if (S.min > 0 && (i.rating ?? -1) < S.min) return false;
-  if (S.fav && !favs.has(key(i))) return false;
-  return true;
-}
-
-function buildChips() {
-  const box = $('filters');
-  box.innerHTML = '';
-  for (const [g, opts] of Object.entries({ ...GROUPS, sort: SORTS })) {
-    const row = el('div', 'row');
-    for (const o of opts) {
-      const on = S[g] === o;
-      const b = el('button', 'chip' + (on ? ' on' : ''), o);
-      b.setAttribute('aria-pressed', on);
-      if (g !== 'sort') {
-        const n = items.filter(i => match(i, g) && (o === 'All' || i[g] === o)).length;
-        b.appendChild(el('span', 'n', n));
-        if (!n && !on) b.classList.add('dim');
-      }
-      b.onclick = () => { S[g] = o; update(); };
-      row.appendChild(b);
-    }
-    box.appendChild(row);
+function poster(i) {
+  const [c, e] = TYPE[i.type] || ['#555', '⭐'];
+  const p = el('div', 'poster');
+  p.style.background = `linear-gradient(160deg, ${c}, hsl(${hue(i.title)} 45% 18%))`;
+  if (i.poster && /^https?:\/\//.test(i.poster)) {
+    const img = document.createElement('img');
+    img.src = i.poster; img.alt = ''; img.loading = 'lazy';
+    img.onerror = () => img.remove();
+    p.appendChild(img);
   }
+  p.append(el('span', 'em', e), el('span', 'tt', i.title));
+  return p;
 }
+const rateText = i => i.rating === null ? 'Pas encore noté' : `★ ${i.rating.toFixed(1)}`;
 
-function scoreBlock(i) {
-  const s = el('div', 'score');
-  if (i.rating === null) { s.textContent = 'Not rated yet'; return s; }
-  s.appendChild(el('span', '', `★ ${i.rating.toFixed(1)}`));
-  const bar = el('div', 'bar'), fill = document.createElement('i');
-  fill.style.width = `${i.rating * 10}%`;
-  bar.appendChild(fill); s.appendChild(bar);
-  s.appendChild(el('small', '', '/ 10'));
-  return s;
-}
-
-function heart(i) {
-  const on = favs.has(key(i));
-  const h = el('button', 'heart' + (on ? ' on' : ''), on ? '♥' : '♡');
-  h.setAttribute('aria-label', `${on ? 'Remove' : 'Add'} ${i.title} ${on ? 'from' : 'to'} favorites`);
-  h.onclick = e => { e.stopPropagation(); toggleFav(i); };
-  return h;
-}
-
-function tagsOf(i) {
-  const t = el('div', 'tags');
-  [i.type, i.region, i.language, i.status, i.year].forEach(v => t.appendChild(el('span', 'tag', String(v))));
-  return t;
-}
-
-function toggleFav(i) {
-  favs.has(key(i)) ? favs.delete(key(i)) : favs.add(key(i));
-  saveFavs(); render();
-  if ($('modal').open) fillModal(i);
+function filtered() {
+  const list = items.filter(i => (S.fmt === 'all' || i.type === S.fmt) && (!S.mood || moodsOf(i).includes(S.mood)));
+  return list.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
 }
 
 function render() {
-  cur = items.filter(i => match(i));
-  if (S.sort === 'Top rated') cur.sort((a, b) => (b.rating ?? -1) - (a.rating ?? -1));
-  if (S.sort === 'Newest release') cur.sort((a, b) => b.year - a.year);
-  if (S.sort === 'A to Z') cur.sort((a, b) => a.title.localeCompare(b.title));
-
-  const rated = cur.filter(i => i.rating !== null);
-  const avg = rated.length ? (rated.reduce((s, i) => s + i.rating, 0) / rated.length).toFixed(1) : '-';
-  $('stats').textContent = `${items.length} recommendations from our class. Average rating of what you see: ${avg}`;
-  $('count').textContent = `Showing ${cur.length} of ${items.length}`;
-  $('favN').textContent = favs.size;
-
-  const grid = $('grid');
-  grid.innerHTML = '';
-  grid.className = S.view === 'list' ? 'list' : '';
-  if (!cur.length) { grid.appendChild(el('p', 'empty', 'Nothing matches. Try the Reset button.')); return; }
-
+  cur = filtered();
+  $('count').textContent = `${cur.length} titre${cur.length > 1 ? 's' : ''}`;
+  const g = $('grid'); g.innerHTML = '';
+  if (!cur.length) { g.appendChild(el('p', 'empty', "Rien pour cette combinaison. Essaie une autre humeur.")); return; }
   for (const i of cur) {
-    const c = el('article', 'card');
-    const top = el('div', 'top');
-    const t = el('button', 'title', i.title);
-    t.onclick = e => { e.stopPropagation(); openModal(i); };
-    top.append(t, heart(i));
-    c.append(top, scoreBlock(i), tagsOf(i), el('p', '', i.review), el('span', 'by', `Recommended by ${i.recommendedBy}`));
-    c.onclick = () => openModal(i);
-    grid.appendChild(c);
+    const b = el('button', 'item');
+    b.setAttribute('aria-label', `${i.title}, ${rateText(i)}`);
+    b.append(poster(i), el('div', i.rating === null ? 'rate none' : 'rate', rateText(i)));
+    b.onclick = () => openModal(i);
+    g.appendChild(b);
   }
 }
 
-function fillModal(i) {
+function buildNav() {
+  const m = $('moods'); m.innerHTML = '';
+  for (const [k, em, label] of MOODS) {
+    const b = el('button', 'mood' + (S.mood === k ? ' on' : ''), `${em} ${label}`);
+    b.setAttribute('aria-pressed', S.mood === k);
+    b.onclick = () => { S.mood = S.mood === k ? null : k; buildNav(); render(); };
+    m.appendChild(b);
+  }
+  const f = $('formats'); f.innerHTML = '';
+  for (const [k, label] of FORMATS) {
+    const b = el('button', 'fmt' + (S.fmt === k ? ' on' : ''), label);
+    b.setAttribute('aria-pressed', S.fmt === k);
+    b.onclick = () => { S.fmt = k; buildNav(); render(); };
+    f.appendChild(b);
+  }
+}
+
+function openModal(i) {
   shown = i;
-  const body = $('mBody');
-  body.innerHTML = '';
-  const top = el('div', 'top');
-  top.append(el('h2', '', i.title), heart(i));
-  body.append(top, scoreBlock(i), tagsOf(i), el('p', '', i.review), el('span', 'by', `Recommended by ${i.recommendedBy}`));
-  if (i.link && /^https?:\/\//.test(i.link)) {
-    const a = el('a', '', 'Open link');
-    a.href = i.link; a.target = '_blank'; a.rel = 'noopener';
-    body.append(el('p', '', ''), a);
-  }
-  const idx = cur.indexOf(i);
-  $('mPos').textContent = idx >= 0 ? `${idx + 1} / ${cur.length}` : '';
-  $('mPrev').disabled = idx <= 0;
-  $('mNext').disabled = idx < 0 || idx >= cur.length - 1;
+  const body = $('mBody'); body.innerHTML = '';
+  const d = el('div', 'detail'), info = el('div', 'info');
+  const t = TYPE[i.type] || ['', '', i.type];
+  info.append(el('h2', '', i.title), el('div', 'meta', `${t[2]} · ${i.year} · ${i.region}`), el('div', 'score', rateText(i)), el('p', '', i.review));
+  const tags = el('div', 'tags');
+  moodsOf(i).forEach(k => { const m = MOODS.find(x => x[0] === k); tags.appendChild(el('span', 'tag', `${m[1]} ${m[2]}`)); });
+  if (tags.children.length) info.appendChild(tags);
+  info.appendChild(el('div', 'meta', `Recommandé par ${i.recommendedBy}`));
+  const acts = el('div', 'acts');
+  if (i.link && /^https?:\/\//.test(i.link)) { const a = el('a', 'btn', 'Voir la fiche'); a.href = i.link; a.target = '_blank'; a.rel = 'noopener'; acts.appendChild(a); }
+  const again = el('button', 'btn alt', '🎲 Un autre au hasard'); again.onclick = randomPick; acts.appendChild(again);
+  info.appendChild(acts);
+  d.append(poster(i), info); body.appendChild(d);
+  if (!$('modal').open) $('modal').showModal();
 }
-function openModal(i) { fillModal(i); if (!$('modal').open) $('modal').showModal(); }
-function step(d) { const idx = cur.indexOf(shown) + d; if (cur[idx]) fillModal(cur[idx]); }
 
-function syncTools() {
-  const active = S.q || S.min > 0 || S.fav || ['type', 'language', 'region', 'status'].some(g => S[g] !== 'All');
-  $('resetBtn').hidden = !active;
-  $('favBtn').setAttribute('aria-pressed', S.fav);
-  $('minOut').textContent = S.min > 0 ? `${S.min}+` : 'Any';
-  for (const [id, v] of [['vGrid', 'grid'], ['vList', 'list']]) {
-    $(id).setAttribute('aria-pressed', S.view === v);
-    $(id).classList.toggle('on', S.view === v);
-  }
+function randomPick() {
+  const pool = cur.filter(i => i !== shown);
+  const list = pool.length ? pool : cur;
+  if (list.length) openModal(list[Math.floor(Math.random() * list.length)]);
 }
-function update() { buildChips(); render(); syncTools(); }
 
-$('q').oninput = e => { S.q = e.target.value.trim(); update(); };
-$('min').oninput = e => { S.min = Number(e.target.value); update(); };
-$('favBtn').onclick = () => { S.fav = !S.fav; update(); };
-$('randBtn').onclick = () => { if (cur.length) openModal(cur[Math.floor(Math.random() * cur.length)]); };
-$('resetBtn').onclick = () => {
-  Object.assign(S, { q: '', type: 'All', language: 'All', region: 'All', status: 'All', min: 0, fav: false });
-  $('q').value = ''; $('min').value = 0; update();
-};
-$('vGrid').onclick = () => { S.view = 'grid'; render(); syncTools(); };
-$('vList').onclick = () => { S.view = 'list'; render(); syncTools(); };
-$('mPrev').onclick = () => step(-1);
-$('mNext').onclick = () => step(1);
+$('rand').onclick = randomPick;
 $('mClose').onclick = () => $('modal').close();
 $('modal').addEventListener('click', e => { if (e.target === $('modal')) $('modal').close(); });
-document.addEventListener('keydown', e => {
-  if ($('modal').open) { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1); return; }
-  if (e.key === '/' && document.activeElement !== $('q')) { e.preventDefault(); $('q').focus(); }
-});
 
 fetch('entries/list.json', { cache: 'no-store' })
   .then(r => r.json())
   .then(files => Promise.all(files.map(f => fetch(`entries/${f}`, { cache: 'no-store' }).then(r => r.json()).catch(() => null))))
-  .then(data => { items = data.filter(Boolean); update(); })
-  .catch(() => { $('stats').textContent = 'Could not load recommendations.'; });
+  .then(data => { items = data.filter(Boolean); $('total').textContent = `${items.length} recommandations`; buildNav(); render(); })
+  .catch(() => { $('count').textContent = 'Impossible de charger les recommandations.'; });
