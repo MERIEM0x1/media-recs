@@ -1,26 +1,27 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>À voir ce soir</title>
+  <title>What to Watch Tonight</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="bar"><strong>À voir ce soir</strong><span id="total"></span></header>
+  <header class="bar"><strong>What to Watch Tonight</strong><span id="total"></span>
+    <div class="picker" role="group" aria-label="Choose the site color"><span id="swatches"></span><label class="custom" title="Pick any color"><input id="accentInput" type="color" value="#00e054" aria-label="Custom color"></label></div></header>
 
   <section class="hero">
-    <h1>Tu as envie de regarder quoi ?</h1>
-    <div id="moods" class="moods" role="group" aria-label="Choisir une humeur"></div>
-    <button id="rand" class="big">🎲 Au hasard</button>
+    <h1>What do you feel like watching?</h1>
+    <div id="moods" class="moods" role="group" aria-label="Pick a mood"></div>
+    <button id="rand" class="big">🎲 Surprise me</button>
   </section>
 
-  <nav id="formats" class="formats" aria-label="Format"></nav>
+  <nav id="formats" class="formats" aria-label="Format filter"></nav>
   <p id="count" aria-live="polite"></p>
   <main id="grid"></main>
 
-  <dialog id="modal" aria-label="Détails">
-    <button id="mClose" class="x" aria-label="Fermer">✕</button>
+  <dialog id="modal" aria-label="Details">
+    <button id="mClose" class="x" aria-label="Close">✕</button>
     <div id="mBody"></div>
   </dialog>
   <script src="app.js"></script>

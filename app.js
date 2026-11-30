@@ -1,7 +1,7 @@
-const FORMATS = [['all', 'Tout'], ['Movie', 'Films'], ['TVSeries', 'Séries'], ['Anime', 'Animés'], ['Novel', 'Romans'], ['Webtoon', 'Webtoons']];
-const MOODS = [['emotion', '😭', 'Émotion'], ['adrenaline', '⚡', 'Adrénaline'], ['reflexion', '🧠', 'Réflexion'], ['mystere', '🔍', 'Mystère'],
-               ['detente', '🌿', 'Détente'], ['evasion', '🌌', 'Évasion'], ['amitie', '🤝', 'Amitié']];
-const TYPE = { Movie: ['#ff8000', '🎬', 'Film'], TVSeries: ['#40bcf4', '📺', 'Série'], Anime: ['#e63e8a', '🎌', 'Animé'], Novel: ['#00b050', '📖', 'Roman'], Webtoon: ['#8e6bff', '📱', 'Webtoon'] };
+const FORMATS = [['all', 'All'], ['Movie', 'Movies'], ['TVSeries', 'Series'], ['Anime', 'Anime'], ['Novel', 'Novels'], ['Webtoon', 'Webtoons']];
+const MOODS = [['emotion', '😭', 'Emotional'], ['adrenaline', '⚡', 'Action'], ['reflexion', '🧠', 'Mind-bending'], ['mystere', '🔍', 'Mystery'],
+               ['detente', '🌿', 'Cozy'], ['evasion', '🌌', 'Escape'], ['amitie', '🤝', 'Friendship']];
+const TYPE = { Movie: ['🎬', 'Movie'], TVSeries: ['📺', 'Series'], Anime: ['🎌', 'Anime'], Novel: ['📖', 'Novel'], Webtoon: ['📱', 'Webtoon'] };
 //MOODS-START
 const MAP = {
   'solo leveling': 'adrenaline evasion', 'spirited away': 'detente evasion emotion', 'omniscient reader': 'adrenaline evasion',
@@ -33,9 +33,10 @@ function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.
 const hue = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 360; };
 
 function poster(i) {
-  const [c, e] = TYPE[i.type] || ['#555', '⭐'];
+  const e = (TYPE[i.type] || ['⭐'])[0];
   const p = el('div', 'poster');
-  p.style.background = `linear-gradient(160deg, ${c}, hsl(${hue(i.title)} 45% 18%))`;
+  const mix = 28 + (hue(i.title) % 36);
+  p.style.background = `linear-gradient(160deg, color-mix(in srgb, var(--accent) ${mix}%, #101316), #101316)`;
   if (i.poster && /^https?:\/\//.test(i.poster)) {
     const img = document.createElement('img');
     img.src = i.poster; img.alt = ''; img.loading = 'lazy';
@@ -45,7 +46,7 @@ function poster(i) {
   p.append(el('span', 'em', e), el('span', 'tt', i.title));
   return p;
 }
-const rateText = i => i.rating === null ? 'Pas encore noté' : `★ ${i.rating.toFixed(1)}`;
+const rateText = i => i.rating === null ? 'Not rated yet' : `★ ${i.rating.toFixed(1)}`;
 
 function filtered() {
   const list = items.filter(i => (S.fmt === 'all' || i.type === S.fmt) && (!S.mood || moodsOf(i).includes(S.mood)));
@@ -54,9 +55,9 @@ function filtered() {
 
 function render() {
   cur = filtered();
-  $('count').textContent = `${cur.length} titre${cur.length > 1 ? 's' : ''}`;
+  $('count').textContent = `${cur.length} title${cur.length === 1 ? '' : 's'}`;
   const g = $('grid'); g.innerHTML = '';
-  if (!cur.length) { g.appendChild(el('p', 'empty', "Rien pour cette combinaison. Essaie une autre humeur.")); return; }
+  if (!cur.length) { g.appendChild(el('p', 'empty', "Nothing matches this combination. Try another mood.")); return; }
   for (const i of cur) {
     const b = el('button', 'item');
     b.setAttribute('aria-label', `${i.title}, ${rateText(i)}`);
@@ -87,15 +88,15 @@ function openModal(i) {
   shown = i;
   const body = $('mBody'); body.innerHTML = '';
   const d = el('div', 'detail'), info = el('div', 'info');
-  const t = TYPE[i.type] || ['', '', i.type];
-  info.append(el('h2', '', i.title), el('div', 'meta', `${t[2]} · ${i.year} · ${i.region}`), el('div', 'score', rateText(i)), el('p', '', i.review));
+  const t = TYPE[i.type] || ['', i.type];
+  info.append(el('h2', '', i.title), el('div', 'meta', `${t[1]} · ${i.year} · ${i.region}`), el('div', 'score', rateText(i)), el('p', '', i.review));
   const tags = el('div', 'tags');
   moodsOf(i).forEach(k => { const m = MOODS.find(x => x[0] === k); tags.appendChild(el('span', 'tag', `${m[1]} ${m[2]}`)); });
   if (tags.children.length) info.appendChild(tags);
-  info.appendChild(el('div', 'meta', `Recommandé par ${i.recommendedBy}`));
+  info.appendChild(el('div', 'meta', `Recommended by ${i.recommendedBy}`));
   const acts = el('div', 'acts');
-  if (i.link && /^https?:\/\//.test(i.link)) { const a = el('a', 'btn', 'Voir la fiche'); a.href = i.link; a.target = '_blank'; a.rel = 'noopener'; acts.appendChild(a); }
-  const again = el('button', 'btn alt', '🎲 Un autre au hasard'); again.onclick = randomPick; acts.appendChild(again);
+  if (i.link && /^https?:\/\//.test(i.link)) { const a = el('a', 'btn', 'Open link'); a.href = i.link; a.target = '_blank'; a.rel = 'noopener'; acts.appendChild(a); }
+  const again = el('button', 'btn alt', '🎲 Another random one'); again.onclick = randomPick; acts.appendChild(again);
   info.appendChild(acts);
   d.append(poster(i), info); body.appendChild(d);
   if (!$('modal').open) $('modal').showModal();
@@ -114,5 +115,25 @@ $('modal').addEventListener('click', e => { if (e.target === $('modal')) $('moda
 fetch('entries/list.json', { cache: 'no-store' })
   .then(r => r.json())
   .then(files => Promise.all(files.map(f => fetch(`entries/${f}`, { cache: 'no-store' }).then(r => r.json()).catch(() => null))))
-  .then(data => { items = data.filter(Boolean); $('total').textContent = `${items.length} recommandations`; buildNav(); render(); })
-  .catch(() => { $('count').textContent = 'Impossible de charger les recommandations.'; });
+  .then(data => { items = data.filter(Boolean); $('total').textContent = `${items.length} recommendations`; buildNav(); render(); })
+  .catch(() => { $('count').textContent = 'Could not load the recommendations.'; });
+
+// ---- Accent color picker (saved in this browser) ----
+const PRESETS = ['#00e054', '#ff8000', '#40bcf4', '#ff4d8d', '#9b7bff', '#ffd23f', '#ff4d4d'];
+function setAccent(hex) {
+  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const root = document.documentElement.style;
+  root.setProperty('--accent', hex);
+  root.setProperty('--on', (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#0b0b0b' : '#ffffff');
+  $('accentInput').value = hex;
+  document.querySelectorAll('.sw').forEach(b => b.classList.toggle('on', b.dataset.c === hex));
+  try { localStorage.setItem('accent', hex); } catch (e) {}
+}
+for (const c of PRESETS) {
+  const b = el('button', 'sw'); b.dataset.c = c; b.style.background = c;
+  b.setAttribute('aria-label', `Use color ${c}`); b.onclick = () => setAccent(c);
+  $('swatches').appendChild(b);
+}
+$('accentInput').oninput = e => setAccent(e.target.value);
+let saved = null; try { saved = localStorage.getItem('accent'); } catch (e) {}
+setAccent(/^#[0-9a-f]{6}$/i.test(saved || '') ? saved : PRESETS[0]);
