@@ -43,12 +43,7 @@ const COLORS = {
 const NO_COLOR = '#5b6b7b';   // used when a title has no color yet
 // ===== END OF COLOR LIST =====
 const HEX = /^#[0-9a-f]{6}$/i;
-const keyOf = i => `${i.type}:${i.title}`;
-let overrides = {};
-try { overrides = JSON.parse(localStorage.getItem('wl-colors') || '{}'); } catch (e) {}
-const saveOverrides = () => { try { localStorage.setItem('wl-colors', JSON.stringify(overrides)); } catch (e) {} };
 function colorOf(i) {
-  if (HEX.test(overrides[keyOf(i)] || '')) return overrides[keyOf(i)];
   if (HEX.test(i.color || '')) return i.color;
   const t = i.title.toLowerCase();
   const k = Object.keys(COLORS).find(x => t.includes(x));
@@ -67,22 +62,12 @@ let items = [], cur = [], shown = null;
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
 const hue = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % 360; };
 
-function setBg(p, col) {
-  p.style.background = `linear-gradient(160deg, ${col}, color-mix(in srgb, ${col} 22%, #0d0f12))`;
-}
-function recolor(i) {
-  const col = colorOf(i), p = $('mBody').querySelector('.poster');
-  paint($('modal'), col);
-  if (p) { paint(p, col); setBg(p, col); }
-  render();
-}
-
 function poster(i) {
   const e = (TYPE[i.type] || ['⭐'])[0];
   const p = el('div', 'poster');
   const col = colorOf(i);
   paint(p, col);
-  setBg(p, col);
+  p.style.background = `linear-gradient(160deg, ${col}, color-mix(in srgb, ${col} 22%, #0d0f12))`;
   if (i.poster && /^https?:\/\//.test(i.poster)) {
     const img = document.createElement('img');
     img.src = i.poster; img.alt = ''; img.loading = 'lazy';
@@ -145,23 +130,7 @@ function openModal(i) {
   const acts = el('div', 'acts');
   if (i.link && /^https?:\/\//.test(i.link)) { const a = el('a', 'btn', 'Open link'); a.href = i.link; a.target = '_blank'; a.rel = 'noopener'; acts.appendChild(a); }
   const again = el('button', 'btn alt', '🎲 Another random one'); again.onclick = randomPick; acts.appendChild(again);
-  const pick = el('label', 'pick', '🎨 Color');
-  const inp = document.createElement('input');
-  inp.type = 'color'; inp.value = colorOf(i);
-  inp.oninput = () => { overrides[keyOf(i)] = inp.value; saveOverrides(); recolor(i); };
-  pick.appendChild(inp);
-  const reset = el('button', 'btn alt small', 'Reset color');
-  reset.onclick = () => { delete overrides[keyOf(i)]; saveOverrides(); inp.value = colorOf(i); recolor(i); };
-  const copy = el('button', 'btn alt small', 'Copy code');
-  copy.onclick = () => {
-    const line = `${JSON.stringify(i.title.toLowerCase())}: '${colorOf(i)}',`;
-    const done = () => { copy.textContent = 'Copied!'; setTimeout(() => { copy.textContent = 'Copy code'; }, 1500); };
-    if (navigator.clipboard) navigator.clipboard.writeText(line).then(done, () => prompt('Copy this line:', line));
-    else prompt('Copy this line:', line);
-  };
-  acts.append(pick, reset, copy);
   info.appendChild(acts);
-  info.appendChild(el('div', 'meta', 'Your color is saved in this browser only. To make it permanent for everyone, press Copy code and paste the line into the COLORS list in app.js.'));
   d.append(poster(i), info); body.appendChild(d);
   if (!$('modal').open) $('modal').showModal();
 }
