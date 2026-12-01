@@ -25,6 +25,36 @@ function moodsOf(i) {
   return out;
 }
 //MOODS-END
+
+// ===== CHOOSE YOUR COLOR FOR EACH TITLE HERE =====
+// Format:  'part of the title in lowercase': '#hexcolor'
+// Tip: in VS Code, click the small color square next to a hex code to pick a new color.
+// You can also add  "color": "#hexcolor"  inside an entry's JSON file (it wins over this list).
+const COLORS = {
+  'solo leveling': '#7c5cff', 'spirited away': '#e8a0bf', 'omniscient reader': '#e63946',
+  'link click': '#00b4d8', 'spirealm': '#8338ec', "devil's plan": '#ff6d00',
+  'frieren': '#80ed99', 'apothecary': '#c9a227', 're:zero': '#4dabf7', 'jojo': '#ff2e93',
+  'fullmetal': '#b5651d', 'death note': '#adb5bd', 'breaking bad': '#2d9a4a',
+  'stranger things': '#d00000', 'severance': '#48cae4', 'the company': '#fb8500',
+  'blood river': '#9e2a2b', 'nanyang': '#bc6c25', 'cases between us': '#e5989b',
+  'weak hero': '#f4d35e', 'study group': '#70a1ff', 'trauma code': '#ff4d6d',
+  'four hands': '#b8c0ff', 'attack on titan': '#6a994e'
+};
+const NO_COLOR = '#5b6b7b';   // used when a title has no color yet
+// ===== END OF COLOR LIST =====
+const HEX = /^#[0-9a-f]{6}$/i;
+function colorOf(i) {
+  if (HEX.test(i.color || '')) return i.color;
+  const t = i.title.toLowerCase();
+  const k = Object.keys(COLORS).find(x => t.includes(x));
+  return k ? COLORS[k] : NO_COLOR;
+}
+function paint(node, hex) {
+  const n = parseInt(hex.slice(1), 16);
+  const lum = 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+  node.style.setProperty('--c', hex);
+  node.style.setProperty('--on', lum > 150 ? '#0b0b0b' : '#ffffff');
+}
 const $ = id => document.getElementById(id);
 const S = { mood: null, fmt: 'all' };
 let items = [], cur = [], shown = null;
@@ -35,8 +65,9 @@ const hue = s => { let h = 0; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)
 function poster(i) {
   const e = (TYPE[i.type] || ['⭐'])[0];
   const p = el('div', 'poster');
-  const mix = 28 + (hue(i.title) % 36);
-  p.style.background = `linear-gradient(160deg, color-mix(in srgb, var(--accent) ${mix}%, #101316), #101316)`;
+  const col = colorOf(i);
+  paint(p, col);
+  p.style.background = `linear-gradient(160deg, ${col}, color-mix(in srgb, ${col} 22%, #0d0f12))`;
   if (i.poster && /^https?:\/\//.test(i.poster)) {
     const img = document.createElement('img');
     img.src = i.poster; img.alt = ''; img.loading = 'lazy';
@@ -60,6 +91,7 @@ function render() {
   if (!cur.length) { g.appendChild(el('p', 'empty', "Nothing matches this combination. Try another mood.")); return; }
   for (const i of cur) {
     const b = el('button', 'item');
+    paint(b, colorOf(i));
     b.setAttribute('aria-label', `${i.title}, ${rateText(i)}`);
     b.append(poster(i), el('div', i.rating === null ? 'rate none' : 'rate', rateText(i)));
     b.onclick = () => openModal(i);
@@ -88,6 +120,7 @@ function openModal(i) {
   shown = i;
   const body = $('mBody'); body.innerHTML = '';
   const d = el('div', 'detail'), info = el('div', 'info');
+  paint($('modal'), colorOf(i));
   const t = TYPE[i.type] || ['', i.type];
   info.append(el('h2', '', i.title), el('div', 'meta', `${t[1]} · ${i.year} · ${i.region}`), el('div', 'score', rateText(i)), el('p', '', i.review));
   const tags = el('div', 'tags');
@@ -117,23 +150,3 @@ fetch('entries/list.json', { cache: 'no-store' })
   .then(files => Promise.all(files.map(f => fetch(`entries/${f}`, { cache: 'no-store' }).then(r => r.json()).catch(() => null))))
   .then(data => { items = data.filter(Boolean); $('total').textContent = `${items.length} recommendations`; buildNav(); render(); })
   .catch(() => { $('count').textContent = 'Could not load the recommendations.'; });
-
-// ---- Accent color picker (saved in this browser) ----
-const PRESETS = ['#00e054', '#ff8000', '#40bcf4', '#ff4d8d', '#9b7bff', '#ffd23f', '#ff4d4d'];
-function setAccent(hex) {
-  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-  const root = document.documentElement.style;
-  root.setProperty('--accent', hex);
-  root.setProperty('--on', (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#0b0b0b' : '#ffffff');
-  $('accentInput').value = hex;
-  document.querySelectorAll('.sw').forEach(b => b.classList.toggle('on', b.dataset.c === hex));
-  try { localStorage.setItem('accent', hex); } catch (e) {}
-}
-for (const c of PRESETS) {
-  const b = el('button', 'sw'); b.dataset.c = c; b.style.background = c;
-  b.setAttribute('aria-label', `Use color ${c}`); b.onclick = () => setAccent(c);
-  $('swatches').appendChild(b);
-}
-$('accentInput').oninput = e => setAccent(e.target.value);
-let saved = null; try { saved = localStorage.getItem('accent'); } catch (e) {}
-setAccent(/^#[0-9a-f]{6}$/i.test(saved || '') ? saved : PRESETS[0]);

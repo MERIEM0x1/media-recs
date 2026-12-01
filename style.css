@@ -27,8 +27,9 @@ h1 { margin:0 0 26px; font-size:clamp(1.8rem, 5vw, 2.8rem); font-weight:300; let
 .poster { position:relative; aspect-ratio:2/3; border-radius:6px; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; padding:14px; border:1px solid #ffffff1a; transition:box-shadow .15s, transform .15s; }
 .item:hover .poster, .item:focus-visible .poster { box-shadow:0 0 0 3px var(--accent); transform:translateY(-3px); }
 .poster img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+.poster .em, .poster .tt { color:var(--on,#fff); }
 .poster .em { font-size:2.2rem; filter:drop-shadow(0 3px 6px #0007); }
-.poster .tt { font-weight:800; font-size:1.05rem; line-height:1.15; color:#fff; text-shadow:0 2px 8px #000a; word-break:break-word; }
+.poster .tt { text-shadow:none; font-weight:800; font-size:1.05rem; line-height:1.15; color:#fff; text-shadow:0 2px 8px #000a; word-break:break-word; }
 .rate { margin-top:7px; font-size:.8rem; color:var(--accent); font-weight:600; }
 .rate.none { color:var(--muted); font-weight:400; }
 .empty { grid-column:1/-1; text-align:center; color:var(--muted); padding:50px 0; }
@@ -51,11 +52,11 @@ dialog::backdrop { background:rgba(8,10,12,.85); }
 @media (max-width:600px) { .detail { flex-direction:column; } .detail .poster { flex-basis:auto; width:170px; } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 
-.btn.alt { background:transparent; color:var(--accent); box-shadow:inset 0 0 0 2px var(--accent); cursor:pointer; }
-.btn.alt:hover { background:var(--accent); color:var(--on); }
-.bar { gap:14px; flex-wrap:wrap; }
-.picker { display:flex; align-items:center; gap:8px; margin-left:auto; }
-#swatches { display:flex; gap:7px; }
-.sw { width:22px; height:22px; border-radius:50%; border:2px solid transparent; padding:0; }
-.sw.on { border-color:#fff; box-shadow:0 0 0 2px var(--bg) inset; }
-.custom input { width:30px; height:26px; border:0; padding:0; background:none; cursor:pointer; }
+/* per-title color: --c is set on each poster item and on the detail window */
+.item:hover .poster, .item:focus-visible .poster { box-shadow:0 0 0 3px var(--c, var(--accent)); }
+.rate { color:var(--c, var(--accent)); }
+.score { color:var(--c, var(--accent)); }
+dialog { box-shadow:0 0 0 1px var(--c, var(--line)), 0 30px 80px -30px var(--c, #000); }
+.btn { background:var(--c, var(--accent)); color:var(--on, #04210f); }
+.btn.alt { background:transparent; color:var(--c, var(--accent)); box-shadow:inset 0 0 0 2px var(--c, var(--accent)); }
+.btn.alt:hover { background:var(--c, var(--accent)); color:var(--on, #04210f); }
