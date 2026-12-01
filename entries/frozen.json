@@ -2,8 +2,8 @@
 {
   "title": "frozen",
   "type": "Movie",
-  "region": "French",
-  "language": "Other",
+  "region": "Other",
+  "language": "French",
   "status": "Completed",
   "rating": 8.2,
   "year": 2013,
